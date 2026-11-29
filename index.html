@@ -250,7 +250,7 @@ section{scroll-margin-top:90px}
 .aboutline{margin:30px 0 0;font-size:19px;max-width:52ch}
 .folders{display:flex;justify-content:center;gap:clamp(20px,6vw,90px);margin-top:60px;flex-wrap:wrap}
 .folder{border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;width:min(280px,42vw)}
-.folder img{width:100%;mix-blend-mode:multiply;transition:transform .3s}
+.folder img{width:100%;height:auto;mix-blend-mode:multiply;transition:transform .3s}
 .folder:hover img{transform:translateY(-6px) rotate(-2deg)}
 .folder[aria-expanded="true"] img{transform:translateY(-10px) scale(1.04)}
 .folder span{font-size:16px;border:1px solid var(--ink);border-radius:999px;padding:6px 16px}
@@ -441,7 +441,7 @@ section{scroll-margin-top:90px}
 }
 #c3,#c3 .inner,#c3 .choice,#c3 button{pointer-events:auto}
 #c3{z-index:7}
-.kabinet{display:block;width:min(760px,100%);margin:0 auto 34px}
+.kabinet{display:block;width:min(760px,100%);height:auto;margin:0 auto 34px}
 html{overflow-x:clip}
 .ownfig{position:relative;display:block;width:100%;height:100%}
 .ownfig img{width:100%;height:100%;object-fit:contain;filter:brightness(0)}
@@ -508,7 +508,21 @@ html{overflow-x:clip}
   .feelt{font-size:11.5px;letter-spacing:-.01em;white-space:nowrap;padding:8px 2px 7px}
   .feelt img,.feelt .ownfig{width:58px;height:66px}
   .scale label{white-space:nowrap}
-  .circle::after{content:"↻  и снова к первому: круг замкнулся";grid-column:1/-1;text-align:center;color:var(--glow);font-size:13px;padding-top:4px;opacity:.85}
+  /* result: window on top, real loop below */
+  .circle{container-type:inline-size;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto 32cqw 32cqw 32cqw;gap:0;aspect-ratio:auto}
+  .circle .crop{grid-row:1;grid-column:1/-1;margin-bottom:22px}
+  .circle .ring{display:block;position:relative;inset:auto;grid-row:2/5;grid-column:1/-1;width:96cqw;height:96cqw;justify-self:center;align-self:center;z-index:0}
+  .circle .ring path.arc{stroke:var(--glow);stroke-width:.45;opacity:.75}.circle .ring path.head{fill:var(--glow)}
+  .circle .node{position:relative;left:auto;top:auto;transform:none;z-index:1;width:auto;max-width:100%;border:0;padding:6px 8px;text-align:center;background:#1d1513;border-radius:14px;box-shadow:0 0 0 4px #1d1513}
+  .circle .node .k{font-size:10.5px;letter-spacing:.06em}.circle .node .v{font-size:13.5px;line-height:1.25;margin-top:3px}
+  .circle .n-top{grid-row:2;grid-column:1/-1;justify-self:center;align-self:start;max-width:58%}
+  .circle .n-right{grid-row:3;grid-column:3;justify-self:end;align-self:center}
+  .circle .n-bottom{grid-row:4;grid-column:1/-1;justify-self:center;align-self:end;max-width:58%}
+  .circle .n-left{grid-row:3;grid-column:1;justify-self:start;align-self:center}
+  .circle .nfig{width:42px;height:48px;margin:2px auto}
+  .circle .nfig:has(.ownfig){width:48px;height:54px}
+  .circle::after{content:"↻";grid-row:3;grid-column:2;align-self:center;justify-self:center;font-size:30px;color:var(--glow);opacity:0;transition:opacity .8s 1s}
+  .result.s3 .circle::after{opacity:.9}
   .explain1,.inner-note{text-align:left}
   .explain1 p{font-size:15px}
   .folders{flex-wrap:nowrap;gap:12px;margin-top:40px}
@@ -516,6 +530,13 @@ html{overflow-x:clip}
   .sheetgrid .sheet{--r:-.7deg !important}.sheetgrid .sheet:nth-child(2n){--r:.6deg !important}
 }
 @media (max-width:400px){.nav .btns .pill.black{display:none}}
+
+/* back to top */
+#totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 4px);z-index:55;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);background:var(--cream);color:var(--ink);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:opacity .3s,transform .3s}
+#totop.on{opacity:1;transform:none;pointer-events:auto}
+#totop svg{width:20px;height:20px}
+#totop:hover{background:var(--ink);color:var(--cream)}
+#totop:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
 
 /* blob cursor */
 #blob{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:9999;pointer-events:none;opacity:0;transition:opacity .3s,width .3s cubic-bezier(.3,1.4,.5,1),height .3s cubic-bezier(.3,1.4,.5,1),margin .3s cubic-bezier(.3,1.4,.5,1);mix-blend-mode:difference}
@@ -636,8 +657,8 @@ html{overflow-x:clip}
   </div>
   <p class="aboutline">Клинический психолог. Преподаю в вузе основы психологического консультирования.</p>
   <div class="folders">
-    <button type="button" class="folder" data-f="study" aria-expanded="false"><img src="img/folder-blue.jpg" alt=""><span>учёба</span></button>
-    <button type="button" class="folder" data-f="work" aria-expanded="false"><img src="img/folder-red.jpg" alt=""><span>работа</span></button>
+    <button type="button" class="folder" data-f="study" aria-expanded="false"><img src="img/folder-blue.jpg" alt="" width="564" height="376"><span>учёба</span></button>
+    <button type="button" class="folder" data-f="work" aria-expanded="false"><img src="img/folder-red.jpg" alt="" width="564" height="376"><span>работа</span></button>
   </div>
   <div class="sheets" id="sheets" aria-live="polite"></div>
 </div></section>
@@ -666,11 +687,12 @@ html{overflow-x:clip}
 </div></section>
 
 <section class="wrap final"><div class="inner">
-  <img class="kabinet" src="img/kabinet.webp" alt="Карина в кабинете: кресло, лампа и кушетка на ковре">
+  <img class="kabinet" src="img/kabinet.webp" width="1535" height="950" alt="Карина в кабинете: кресло, лампа и кушетка на ковре">
   <p class="big">кушетка свободна</p>
   <p class="lede">Приходи со своей тревогой, стыдом, мыслью, которая не даёт уснуть, или со своим внутренним критиком. Наконец-то дадим твоим чувствам место!</p>
   <div class="cta burstwrap"><a class="pill black" href="#zapis" id="burstBtn" data-tg>записаться</a></div>
 </div></section>
+<button id="totop" type="button" aria-label="Наверх"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <p class="foot wrap">© 2026 Карина Зуева · клинический психолог · <a href="https://t.me/ohkarynaa" target="_blank" rel="noopener">telegram</a> · <a href="https://www.instagram.com/ohkarynaa/" target="_blank" rel="noopener">instagram</a></p>
 </main>
 
@@ -710,7 +732,7 @@ function geom(){
 let bi=0;
 function cycleText(){bubbles.forEach((b,j)=>{b.el.classList.remove("show");setTimeout(()=>{b.el.textContent=THOUGHTS[(bi+j)%THOUGHTS.length];b.el.style.top=(b.y-b.el.offsetHeight-10)+"px"},500)});bi+=bubbles.length}
 function onScroll(){
-  const r=zoom.getBoundingClientRect(),p=clamp(-r.top/(zoom.offsetHeight-innerHeight),0,1);
+  const r=zoom.getBoundingClientRect(),p=clamp(-r.top/(zoom.offsetHeight-stage.clientHeight),0,1);
   // lights come on
   facL.style.opacity=clamp(p/.16,0,1);
   // bubbles
@@ -781,7 +803,7 @@ dnav.addEventListener("click",e=>{
   if(e.target.closest("[data-next]"))goNext();
   if(e.target.closest("[data-back]")){D.step=Math.max(0,D.step-1);renderT();focusCur()}
   if(e.target.closest("[data-reset]")){Object.assign(D,{step:0,b:"",a:"",feel:[],level:6,d:"",f:"",own:""});const r=document.getElementById("result");r.hidden=true;r.className="result";renderT();focusCur()}});
-function focusCur(){const el=tbl.querySelector(".row.cur textarea,.row.cur input[type=text]");if(el)el.focus({preventScroll:true})}
+function focusCur(){if(!matchMedia("(hover:hover) and (pointer:fine)").matches)return;const el=tbl.querySelector(".row.cur textarea,.row.cur input[type=text]");if(el)el.focus({preventScroll:true})}
 
 function sizeW(){}
 function setW(){}
@@ -791,7 +813,7 @@ function showResult(){
   const cf=FEELS.find(f=>f.name===D.feel[0]);
   if(cf)r.querySelector("[data-n=c]").innerHTML=`<span class="nfig${D.level>=7?" shake":""}">${feelSVG(cf.id,D.own)}</span>${esc(val("c"))}`;
   document.getElementById("wbub").textContent=D.b;
-  document.getElementById("friend").innerHTML=`<div class="explain1"><h3>что это за круг</h3><p>Ситуация, мысль, чувство и действие подпитывают друг друга, и всё повторяется. Пока это крутится в голове, кажется одним большим комом. На бумаге видно, где круг можно разорвать, поэтому в КПТ мы работаем с каждой его частью, а не только с мыслями.</p></div><p class="inner-note">С такими чувствами, как ${esc(feelName()||"тревога")}, в терапии мы знакомимся подробнее: у меня для этого есть свой инструмент — InnerSpace, где внутренние части становятся персонажами.</p><div class="row2"><a class="pill black" href="${TG}" target="_blank" rel="noopener">разобрать этот круг вместе</a><button class="back" id="copy">скопировать запись, чтобы принести на встречу</button></div>`;
+  document.getElementById("friend").innerHTML=`<div class="explain1"><h3>что это за круг</h3><p>Ситуация, мысль, чувство и действие подпитывают друг друга, и всё повторяется. Пока это крутится в голове, кажется одним большим комом. На бумаге видно, где круг можно разорвать, поэтому в КПТ мы работаем с каждой его частью, а не только с мыслями.</p></div><div class="row2"><a class="pill black" href="${TG}" target="_blank" rel="noopener">разобрать этот круг вместе</a><button class="back" id="copy">скопировать запись, чтобы принести на встречу</button></div>`;
   setTimeout(()=>{const c=r.querySelector(".circle").getBoundingClientRect();window.scrollTo({top:c.top+scrollY-90,behavior:reduce?"auto":"smooth"})},30);
   const T=reduce?[0,0,0]:[700,1900,3200];
   setTimeout(()=>r.classList.add("s1"),T[0]);
@@ -851,7 +873,7 @@ const FOLD={
    ["Магистратура, психология","ННГУ им. Лобачевского · 2023–2025 · с отличием"],
    ["Бакалавриат, психология","ННГУ им. Лобачевского · 2019–2023 · с отличием"]]],
   ["дополнительное",[
-   ["Супервизия по КПТ","на протяжении всей практики · 63 часа · продолжается"],
+   ["Супервизия по КПТ","на протяжении всей практики · продолжается"],
    ["Личная терапия","с 2021 · продолжается"],
    ["РЭПТ по А. Эллису","АНО ДПО · 2024"],
    ["Тревожные расстройства у детей","Сириус · 2023"],
@@ -898,7 +920,7 @@ postsEl.innerHTML=POSTS.map(([img,id,alt])=>`<a class="post" href="https://www.i
 
 /* ═══ init ═══ */
 function relayout(){geom();onScroll();if(!document.getElementById("result").hidden&&document.getElementById("result").classList.contains("s2")){sizeW();setW(D.b)}}
-let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(relayout,150)});
+let rt,lastW=innerWidth;addEventListener("resize",()=>{if(innerWidth===lastW&&matchMedia("(pointer:coarse)").matches)return;lastW=innerWidth;clearTimeout(rt);rt=setTimeout(relayout,150)});
 (document.fonts?document.fonts.ready:Promise.resolve()).then(relayout);
 relayout();
 
@@ -939,6 +961,12 @@ addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;tx=e.client
 document.addEventListener("mouseleave",()=>b.classList.remove("on"));
 addEventListener("pointerdown",()=>b.classList.add("down"));addEventListener("pointerup",()=>b.classList.remove("down"));
 })();
+
+/* ═══ back to top ═══ */
+(()=>{const t=document.getElementById("totop");let on=false;
+const upd=()=>{const v=scrollY>innerHeight*1.2;if(v!==on){on=v;t.classList.toggle("on",v)}};
+addEventListener("scroll",upd,{passive:true});upd();
+t.addEventListener("click",()=>{window.scrollTo({top:0,behavior:reduce?"auto":"smooth"});t.blur()});})();
 </script>
 </body>
 </html>
