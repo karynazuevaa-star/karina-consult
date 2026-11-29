@@ -26,7 +26,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{overflow-x:clip;background:var(--bg);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.45}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.45}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--night)}
 .wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .inner{max-width:1120px;margin:0 auto}
@@ -185,7 +185,7 @@ section{scroll-margin-top:90px}
 .post:focus-visible{outline:2px solid var(--red);outline-offset:3px}
 .post .capt{position:absolute;left:12px;right:12px;bottom:12px;font-family:var(--hand);font-weight:700;font-size:28px;line-height:.95;color:var(--ink);text-align:left}
 .final{text-align:center;padding-block:120px 50px}
-.foot{font-size:12px;color:var(--soft);text-align:center;padding-block:0 40px}
+.foot{font-size:12px;color:var(--soft);text-align:center;padding-block:0 40px}.foot a{color:inherit}
 
 /* approach table */
 .approach2{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px;margin-top:50px;align-items:start}
@@ -487,6 +487,36 @@ html{overflow-x:clip}
 #mysl .diary{min-height:0}
 @media (max-width:600px){.nav .me{display:block !important;font-size:11px;line-height:1.2}.nav{padding:6px 6px 6px 12px;gap:8px}.nav .btns{gap:4px}.nav .pill{font-size:12px;padding:8px 10px}}
 
+.earhint{display:inline-block;margin-top:12px;font-size:13px;color:var(--soft);border:1px solid #cfcdc6;border-radius:999px;padding:5px 12px;background:rgba(253,253,251,.8)}
+.earhint .h-touch{display:none}
+@media (hover:none),(pointer:coarse){.earhint .h-touch{display:inline}.earhint .h-mouse{display:none}}
+/* ── phone polish ── */
+@media (max-width:600px){
+  .nav .me{white-space:nowrap;font-size:12px;line-height:1.25}
+  .circled{margin-left:10px}
+  /* voices: smaller figures in an arc under the heading */
+  .who2{width:92px}
+  .who2[data-id=babushka]{left:17% !important;top:50% !important}
+  .who2[data-id=mama]{left:83% !important;top:50% !important}
+  .who2[data-id=uchitelnica]{left:20% !important;top:76% !important}
+  .who2[data-id=otec]{left:80% !important;top:76% !important}
+  .who2[data-id=trener]{left:50% !important;top:66% !important}
+  .who2 .name{font-size:9px;padding:2px 8px}
+  .earhead{padding-inline:8px}
+  .foot{padding-inline:16px}
+  .feels{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .feelt{font-size:11.5px;letter-spacing:-.01em;white-space:nowrap;padding:8px 2px 7px}
+  .feelt img,.feelt .ownfig{width:58px;height:66px}
+  .scale label{white-space:nowrap}
+  .circle::after{content:"↻  и снова к первому: круг замкнулся";grid-column:1/-1;text-align:center;color:var(--glow);font-size:13px;padding-top:4px;opacity:.85}
+  .explain1,.inner-note{text-align:left}
+  .explain1 p{font-size:15px}
+  .folders{flex-wrap:nowrap;gap:12px;margin-top:40px}
+  .folder{width:min(200px,44vw)}
+  .sheetgrid .sheet{--r:-.7deg !important}.sheetgrid .sheet:nth-child(2n){--r:.6deg !important}
+}
+@media (max-width:400px){.nav .btns .pill.black{display:none}}
+
 /* blob cursor */
 #blob{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:9999;pointer-events:none;opacity:0;transition:opacity .3s,width .3s cubic-bezier(.3,1.4,.5,1),height .3s cubic-bezier(.3,1.4,.5,1),margin .3s cubic-bezier(.3,1.4,.5,1);mix-blend-mode:difference}
 #blob i{display:block;width:100%;height:100%;background:#fff;border-radius:58% 42% 55% 45%/48% 60% 40% 52%;animation:blobm 3.2s ease-in-out infinite alternate}
@@ -558,7 +588,7 @@ html{overflow-x:clip}
 <!-- 3 -->
 <section class="wrap block" id="golosa" style="padding-top:40px"><div class="inner">
   <div class="earstage" id="earstage">
-    <div class="earhead"><h2 class="big">откуда берутся эти мысли?</h2><p>Часто мы слышали их задолго до того, как начали думать сами.</p></div>
+    <div class="earhead"><h2 class="big">откуда берутся эти мысли?</h2><p>Часто мы слышали их задолго до того, как начали думать сами.</p><span class="earhint"><span class="h-mouse">наведи на любого и услышишь</span><span class="h-touch">нажми на любого и услышишь</span></span></div>
   </div>
   <p class="after"><span class="hand">мы выросли, а голоса остались</span>В КПТ мы находим, чей это голос, проверяем, правда ли он, и решаем, какие из них оставить.</p>
 </div></section>
@@ -641,7 +671,7 @@ html{overflow-x:clip}
   <p class="lede">Приходи со своей тревогой, стыдом, мыслью, которая не даёт уснуть, или со своим внутренним критиком. Наконец-то дадим твоим чувствам место!</p>
   <div class="cta burstwrap"><a class="pill black" href="#zapis" id="burstBtn" data-tg>записаться</a></div>
 </div></section>
-<p class="foot wrap">прототип · посты — заглушки</p>
+<p class="foot wrap">© 2026 Карина Зуева · клинический психолог · <a href="https://t.me/ohkarynaa" target="_blank" rel="noopener">telegram</a> · <a href="https://www.instagram.com/ohkarynaa/" target="_blank" rel="noopener">instagram</a></p>
 </main>
 
 <script>
