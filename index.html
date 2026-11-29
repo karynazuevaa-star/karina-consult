@@ -493,6 +493,7 @@ html{overflow-x:clip}
 .donemsg{margin:6px 0 0;text-align:center;color:var(--cream);font-size:17px}
 .donemsg b{display:block;color:var(--glow);font-weight:500;font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
 #dnav.done{justify-content:center;border-top:0;margin-top:18px}
+@media (max-width:600px){.donemsg .dm-hint{display:none}.donemsg b{margin-bottom:0}#dnav.done{margin-top:12px}}
 .pill.ghost{background:none;border:1px solid rgba(239,230,216,.4);color:var(--cream)}
 .pill.ghost:hover{border-color:var(--cream)}
 /* ── phone polish ── */
@@ -802,7 +803,7 @@ function renderT(){
     if(st!=="cur")return "";
     return `<div class="row ${st}" data-i="${i}"><span class="k">${r.k}</span><div class="v">${v}</div></div>`}).join("");
   const last=D.step===ROWS.length-1,all=D.step>=ROWS.length;
-  if(all)tbl.innerHTML=`<p class="donemsg"><b>✓ запись готова</b>твоё окно и круг — чуть ниже</p>`;
+  if(all)tbl.innerHTML=`<p class="donemsg"><b>✓ запись готова</b><span class="dm-hint">твоё окно и круг — чуть ниже</span></p>`;
   dnav.classList.toggle("done",all);
   dnav.innerHTML=all?`<button class="pill ghost" data-reset>начать с другой мыслью</button>`
     :`${D.step>0?`<button class="back" data-back>назад</button>`:`<span class="privacy" style="margin:0">шаг 1 из ${ROWS.length}</span>`}<button class="pill black" data-next ${filled(D.step)?"":"disabled"}>${last?"включить свет":"дальше"}</button>`;
