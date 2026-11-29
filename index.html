@@ -480,7 +480,7 @@ html{overflow-x:clip}
 .burstwrap{position:relative}
 .pop{position:absolute;left:50%;top:6px;width:64px;height:72px;object-fit:contain;pointer-events:none;z-index:1;opacity:0}
 .burstwrap .pill{position:relative;z-index:2}
-#mysl{padding-top:24px;background-color:#231816;background-image:linear-gradient(180deg,rgba(14,10,10,.55),rgba(14,10,10,0) 18%,rgba(14,10,10,0) 70%,var(--night)),radial-gradient(ellipse at 50% 30%,rgba(0,0,0,0) 30%,rgba(0,0,0,.5)),linear-gradient(rgba(0,0,0,.42) 1px,transparent 1.5px),linear-gradient(90deg,rgba(0,0,0,.42) 1px,transparent 1.5px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .3 0 0 0 0 .25 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:auto,auto,24px 24px,24px 24px,160px 160px}
+#mysl{padding-top:24px;background-color:#231816;background-image:linear-gradient(180deg,rgba(14,10,10,.55),rgba(14,10,10,0) 18%,rgba(14,10,10,0) 70%,var(--night)),radial-gradient(ellipse at 50% 30%,rgba(0,0,0,0) 30%,rgba(0,0,0,.5)),linear-gradient(rgba(0,0,0,.42) 1px,transparent 1.5px),linear-gradient(90deg,rgba(0,0,0,.42) 1px,transparent 1.5px),url(img/noise.png);background-size:auto,auto,24px 24px,24px 24px,160px 160px}
 #mysl .diary{background:rgba(24,18,16,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(239,230,216,.14);border-radius:24px;padding:26px 30px 22px;margin-top:0;box-shadow:0 0 80px rgba(255,170,80,.06)}
 @media (max-width:600px){#mysl .diary{padding:18px 16px;border-radius:18px}}
 .row.leaving{opacity:0;transform:translateY(-6px);transition:opacity .22s,transform .22s}
@@ -543,6 +543,15 @@ html{overflow-x:clip}
 #totop svg{width:20px;height:20px}
 #totop:hover{background:var(--ink);color:var(--cream)}
 #totop:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+
+/* touch devices: no live blur while scrolling */
+@media (hover:none),(pointer:coarse){
+  .nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(253,253,251,.97)}
+  #mysl .diary{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(24,18,16,.9)}
+  .who2 img{filter:drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff)}
+  .me-cut{filter:none}
+}
+@media (max-width:600px){.earstage{background-image:url(img/ear-m.webp)}}
 
 /* blob cursor */
 #blob{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:9999;pointer-events:none;opacity:0;transition:opacity .3s,width .3s cubic-bezier(.3,1.4,.5,1),height .3s cubic-bezier(.3,1.4,.5,1),margin .3s cubic-bezier(.3,1.4,.5,1);mix-blend-mode:difference}
@@ -737,8 +746,10 @@ function geom(){
 }
 let bi=0;
 function cycleText(){bubbles.forEach((b,j)=>{b.el.classList.remove("show");setTimeout(()=>{b.el.textContent=THOUGHTS[(bi+j)%THOUGHTS.length];b.el.style.top=(b.y-b.el.offsetHeight-10)+"px"},500)});bi+=bubbles.length}
-function onScroll(){
+let lastP=null;const COARSE=matchMedia("(hover:none),(pointer:coarse)").matches;
+function onScroll(force){
   const r=zoom.getBoundingClientRect(),p=clamp(-r.top/(zoom.offsetHeight-stage.clientHeight),0,1);
+  if(p===lastP&&force!==true)return;lastP=p;
   // lights come on
   facL.style.opacity=clamp(p/.16,0,1);
   // bubbles
@@ -748,7 +759,7 @@ function onScroll(){
   const z=ease(clamp((p-.5)/.36,0,1));
   const sc=Math.pow(G.endScale,z),cx=lerp(G.tx,G.endX,z),cy=lerp(G.ty,G.endY,z);
   cam.style.transform=z<=0?"none":`translate(${cx-G.tx*sc}px,${cy-G.ty*sc}px) scale(${sc})`;
-  cam.style.filter=z>.6?`blur(${(z-.6)*6}px)`:"none";
+  cam.style.filter=z>.6&&!COARSE?`blur(${(z-.6)*6}px)`:"none";
   photo.style.opacity=clamp((p-.8)/.12,0,1);
   const c1=document.getElementById("c1"),c3=document.getElementById("c3");
   const o1=1-clamp((p-.06)/.12,0,1),o3=band(p,.9,.95,1,1.1);
@@ -756,7 +767,7 @@ function onScroll(){
   c3.style.opacity=o3;c3.style.visibility=o3<.05?"hidden":"visible";
   document.getElementById("shade").style.opacity=1-clamp((p-.2)/.2,0,1)*.6;
 }
-addEventListener("scroll",onScroll,{passive:true});
+let sTick=false;addEventListener("scroll",()=>{if(sTick)return;sTick=true;requestAnimationFrame(()=>{sTick=false;onScroll()})},{passive:true});
 
 /* ═══ 2. table → window ═══ */
 const D={step:0,b:"",a:"",feel:[],level:6,d:"",f:"",own:""};
@@ -927,7 +938,7 @@ const POSTS=[["butylka","DeEUkRrjUFM","ты сравниваешь себя с �
 postsEl.innerHTML=POSTS.map(([img,id,alt])=>`<a class="post" href="https://www.instagram.com/p/${id}/" target="_blank" rel="noopener"><img src="img/posts/${img}.webp" alt="${alt}" loading="lazy" draggable="false"></a>`).join("");
 
 /* ═══ init ═══ */
-function relayout(){geom();onScroll();if(!document.getElementById("result").hidden&&document.getElementById("result").classList.contains("s2")){sizeW();setW(D.b)}}
+function relayout(){geom();onScroll(true);if(!document.getElementById("result").hidden&&document.getElementById("result").classList.contains("s2")){sizeW();setW(D.b)}}
 let rt,lastW=innerWidth;addEventListener("resize",()=>{if(innerWidth===lastW&&matchMedia("(pointer:coarse)").matches)return;lastW=innerWidth;clearTimeout(rt);rt=setTimeout(relayout,150)});
 (document.fonts?document.fonts.ready:Promise.resolve()).then(relayout);
 relayout();
