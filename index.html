@@ -553,15 +553,17 @@ html{overflow-x:clip}
 }
 @media (max-width:600px){.earstage{background-image:url(img/ear-m.webp)}}
 
-/* blob cursor */
-#blob{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:9999;pointer-events:none;opacity:0;transition:opacity .3s,width .3s cubic-bezier(.3,1.4,.5,1),height .3s cubic-bezier(.3,1.4,.5,1),margin .3s cubic-bezier(.3,1.4,.5,1);mix-blend-mode:difference}
-#blob i{display:block;width:100%;height:100%;background:#fff;border-radius:58% 42% 55% 45%/48% 60% 40% 52%;animation:blobm 3.2s ease-in-out infinite alternate}
-@keyframes blobm{to{border-radius:42% 58% 45% 55%/60% 44% 56% 40%}}
-#blob.on{opacity:1}
-#blob.big{width:64px;height:64px;margin:-32px 0 0 -32px}
-#blob.down i{transform:scale(.8)}
+/* ember cursor: a warm light from the windows */
+.ember,.spark{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;border-radius:50%;opacity:0;transition:opacity .3s}
+.ember{width:12px;height:12px;margin:-6px 0 0 -6px;background:radial-gradient(circle,#fffaf0 0 22%,#ffd08a 45%,#ff9a3c 75%,#e8701e);box-shadow:0 0 0 1px rgba(170,70,10,.55),0 0 8px 2px rgba(255,170,80,.8),0 0 28px 8px rgba(255,140,50,.3);transition:opacity .3s,width .25s,height .25s,margin .25s,box-shadow .25s}
+.ember::after{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,rgba(255,178,87,.35),rgba(255,178,87,0) 70%);animation:flick 2.6s ease-in-out infinite}
+@keyframes flick{0%,100%{opacity:.7;transform:scale(1)}30%{opacity:1;transform:scale(1.12)}55%{opacity:.6;transform:scale(.94)}75%{opacity:.95;transform:scale(1.06)}}
+.ember.big{width:20px;height:20px;margin:-10px 0 0 -10px;box-shadow:0 0 0 1px rgba(170,70,10,.5),0 0 14px 5px rgba(255,178,87,.85),0 0 60px 22px rgba(255,140,50,.32)}
+.ember.down{width:8px;height:8px;margin:-4px 0 0 -4px}
+.spark{width:6px;height:6px;margin:-3px 0 0 -3px;background:#ff9a3c;box-shadow:0 0 6px 1px rgba(255,160,70,.6)}
+.cur-on .ember{opacity:1}.cur-on .spark{opacity:var(--o)}
 @media (hover:hover) and (pointer:fine){html.blobby,html.blobby *{cursor:none !important}html.blobby input,html.blobby textarea{cursor:text !important}}
-@media (hover:none),(pointer:coarse){#blob{display:none}}
+@media (hover:none),(pointer:coarse){.ember,.spark{display:none}}
 </style>
 </head>
 <body>
@@ -965,21 +967,24 @@ relayout();
 
 document.querySelectorAll("a[data-tg]").forEach(a=>{a.href=TG;a.target="_blank";a.rel="noopener"});
 
-/* ═══ blob cursor ═══ */
+/* ═══ ember cursor ═══ */
 (()=>{if(!matchMedia("(hover:hover) and (pointer:fine)").matches)return;
-const b=document.createElement("div");b.id="blob";b.setAttribute("aria-hidden","true");b.innerHTML="<i></i>";document.body.appendChild(b);document.documentElement.classList.add("blobby");
-let x=innerWidth/2,y=innerHeight/2,tx=x,ty=y,run=false;
-const tick=()=>{const dx=tx-x,dy=ty-y;x+=dx*.2;y+=dy*.2;
-  const v=Math.min(Math.hypot(dx,dy),120),st=reduce?0:v/120*.7,a=Math.atan2(dy,dx)*180/Math.PI;
-  b.style.transform=`translate(${x}px,${y}px) rotate(${a}deg) scale(${1+st},${1-st*.45})`;
-  if(Math.abs(dx)+Math.abs(dy)>.2)requestAnimationFrame(tick);else run=false};
-addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;tx=e.clientX;ty=e.clientY;b.classList.add("on");
-  const t=e.target.closest&&e.target.closest("a,button,label,[role=button],.chip,.feel,.folder,.post,.tags li");
-  const txt=e.target.closest&&e.target.closest("input,textarea,select");
-  b.classList.toggle("big",!!t&&!txt);b.style.opacity=txt?0:"";
+const root=document.documentElement,N=reduce?0:7,sp=[];
+const e=document.createElement("div");e.className="ember";e.setAttribute("aria-hidden","true");
+for(let i=0;i<N;i++){const d=document.createElement("div");d.className="spark";d.setAttribute("aria-hidden","true");const k=1-i/N;d.style.setProperty("--o",(.55*k).toFixed(2));d.style.width=d.style.height=(2+5*k).toFixed(1)+"px";d.style.margin=`-${(1+2.5*k).toFixed(1)}px 0 0 -${(1+2.5*k).toFixed(1)}px`;document.body.appendChild(d);sp.push({el:d,x:0,y:0})}
+document.body.appendChild(e);root.classList.add("blobby");
+let x=innerWidth/2,y=innerHeight/2,tx=x,ty=y,run=false;sp.forEach(p=>{p.x=x;p.y=y});
+const tick=()=>{x+=(tx-x)*.38;y+=(ty-y)*.38;e.style.transform=`translate(${x}px,${y}px)`;
+  let px=x,py=y,moving=Math.abs(tx-x)+Math.abs(ty-y)>.3;
+  sp.forEach(p=>{p.x+=(px-p.x)*.42;p.y+=(py-p.y)*.42;p.el.style.transform=`translate(${p.x}px,${p.y}px)`;if(Math.abs(px-p.x)+Math.abs(py-p.y)>.3)moving=true;px=p.x;py=p.y});
+  if(moving)requestAnimationFrame(tick);else run=false};
+addEventListener("pointermove",ev=>{if(ev.pointerType!=="mouse")return;tx=ev.clientX;ty=ev.clientY;root.classList.add("cur-on");
+  const t=ev.target.closest&&ev.target.closest("a,button,label,[role=button],.opt,.feelt,.folder,.post,.tags li,.who2");
+  const txt=ev.target.closest&&ev.target.closest("input,textarea,select");
+  e.classList.toggle("big",!!t&&!txt);e.style.visibility=txt?"hidden":"";
   if(!run){run=true;requestAnimationFrame(tick)}},{passive:true});
-document.addEventListener("mouseleave",()=>b.classList.remove("on"));
-addEventListener("pointerdown",()=>b.classList.add("down"));addEventListener("pointerup",()=>b.classList.remove("down"));
+document.addEventListener("mouseleave",()=>root.classList.remove("cur-on"));
+addEventListener("pointerdown",()=>e.classList.add("down"));addEventListener("pointerup",()=>e.classList.remove("down"));
 })();
 
 /* ═══ back to top ═══ */
