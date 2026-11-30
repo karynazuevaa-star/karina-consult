@@ -483,11 +483,14 @@ html{overflow-x:clip}
 .peekwrap>.pill{position:relative;z-index:2}
 .pop{position:absolute;left:50%;top:50%;width:64px;height:72px;object-fit:contain;pointer-events:none;z-index:1;opacity:0}
 .peekwrap.down .pop{z-index:3}
-.peek{position:absolute;left:-18px;right:-18px;bottom:calc(100% - 2px);height:48px;overflow:hidden;pointer-events:none;z-index:1}
-.peek img{position:absolute;bottom:0;width:42px;height:48px;object-fit:contain;transform:translateY(100%);transition:transform .35s cubic-bezier(.3,1.5,.5,1);transition-delay:calc(var(--i)*60ms)}
-.peek img:nth-child(1){left:0;rotate:-10deg}.peek img:nth-child(2){left:calc(50% - 21px)}.peek img:nth-child(3){right:0;rotate:10deg}
-.peeking .peek img{transform:translateY(30%)}
-.peeking .peek img:nth-child(2){transform:translateY(12%)}
+.peek{position:absolute;inset:0;pointer-events:none;z-index:1}
+.peek img{position:absolute;left:50%;top:50%;width:40px;height:46px;margin:-23px 0 0 -20px;object-fit:contain;transform-origin:50% 100%;opacity:0;
+  transform:translate(var(--x,0px),var(--y0,8px)) rotate(var(--r,0deg)) scale(.55);
+  transition:transform .38s cubic-bezier(.3,1.5,.5,1),opacity .2s;transition-delay:calc(var(--i)*55ms)}
+.peek img:nth-child(1){--x:calc(var(--hw,60px)*-1 + 22px);--r:-48deg;--y1:-22px}
+.peek img:nth-child(2){--x:0px;--r:0deg;--y1:-30px}
+.peek img:nth-child(3){--x:calc(var(--hw,60px) - 22px);--r:48deg;--y1:-22px}
+.peeking .peek img{opacity:1;transform:translate(var(--x),var(--y1)) rotate(var(--r)) scale(1)}
 #mysl{padding-top:24px;background-color:#231816;background-image:linear-gradient(180deg,rgba(14,10,10,.55),rgba(14,10,10,0) 18%,rgba(14,10,10,0) 70%,var(--night)),radial-gradient(ellipse at 50% 30%,rgba(0,0,0,0) 30%,rgba(0,0,0,.5)),linear-gradient(rgba(0,0,0,.42) 1px,transparent 1.5px),linear-gradient(90deg,rgba(0,0,0,.42) 1px,transparent 1.5px),url(img/noise.png);background-size:auto,auto,24px 24px,24px 24px,160px 160px}
 #mysl .diary{background:rgba(24,18,16,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(239,230,216,.14);border-radius:24px;padding:26px 30px 22px;margin-top:0;box-shadow:0 0 80px rgba(255,170,80,.06)}
 @media (max-width:600px){#mysl .diary{padding:18px 16px;border-radius:18px}}
@@ -968,7 +971,7 @@ relayout();
       const peek=document.createElement("span");peek.className="peek";peek.setAttribute("aria-hidden","true");
       const fill=()=>{peek.innerHTML=pick(3).map((id,i)=>`<img src="img/feels/${id}.webp" alt="" style="--i:${i}">`).join("")};
       fill();wrap.insertBefore(peek,btn);
-      wrap.addEventListener("mouseenter",()=>wrap.classList.add("peeking"));
+      wrap.addEventListener("mouseenter",()=>{wrap.style.setProperty("--hw",btn.offsetWidth/2+"px");wrap.classList.add("peeking")});
       wrap.addEventListener("mouseleave",()=>{wrap.classList.remove("peeking");setTimeout(()=>{if(!wrap.classList.contains("peeking"))fill()},400)});
     }
     let last=0;
