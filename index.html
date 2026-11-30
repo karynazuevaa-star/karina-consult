@@ -479,9 +479,15 @@ html{overflow-x:clip}
 .ownfig b{white-space:nowrap;max-width:none;overflow-wrap:normal}
 .nfig:has(.ownfig){width:74px;height:84px}
 .nfig .ownfig b{font-size:11px}
-.burstwrap{position:relative}
-.pop{position:absolute;left:50%;top:6px;width:64px;height:72px;object-fit:contain;pointer-events:none;z-index:1;opacity:0}
-.burstwrap .pill{position:relative;z-index:2}
+.peekwrap{position:relative;display:inline-block}
+.peekwrap>.pill{position:relative;z-index:2}
+.pop{position:absolute;left:50%;top:50%;width:64px;height:72px;object-fit:contain;pointer-events:none;z-index:1;opacity:0}
+.peekwrap.down .pop{z-index:3}
+.peek{position:absolute;left:-18px;right:-18px;bottom:calc(100% - 2px);height:48px;overflow:hidden;pointer-events:none;z-index:1}
+.peek img{position:absolute;bottom:0;width:42px;height:48px;object-fit:contain;transform:translateY(100%);transition:transform .35s cubic-bezier(.3,1.5,.5,1);transition-delay:calc(var(--i)*60ms)}
+.peek img:nth-child(1){left:0;rotate:-10deg}.peek img:nth-child(2){left:calc(50% - 21px)}.peek img:nth-child(3){right:0;rotate:10deg}
+.peeking .peek img{transform:translateY(30%)}
+.peeking .peek img:nth-child(2){transform:translateY(12%)}
 #mysl{padding-top:24px;background-color:#231816;background-image:linear-gradient(180deg,rgba(14,10,10,.55),rgba(14,10,10,0) 18%,rgba(14,10,10,0) 70%,var(--night)),radial-gradient(ellipse at 50% 30%,rgba(0,0,0,0) 30%,rgba(0,0,0,.5)),linear-gradient(rgba(0,0,0,.42) 1px,transparent 1.5px),linear-gradient(90deg,rgba(0,0,0,.42) 1px,transparent 1.5px),url(img/noise.png);background-size:auto,auto,24px 24px,24px 24px,160px 160px}
 #mysl .diary{background:rgba(24,18,16,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(239,230,216,.14);border-radius:24px;padding:26px 30px 22px;margin-top:0;box-shadow:0 0 80px rgba(255,170,80,.06)}
 @media (max-width:600px){#mysl .diary{padding:18px 16px;border-radius:18px}}
@@ -709,7 +715,7 @@ html{overflow-x:clip}
   <img class="kabinet" src="img/kabinet.webp" width="1535" height="950" alt="Карина в кабинете: кресло, лампа и кушетка на ковре">
   <p class="big">кушетка свободна</p>
   <p class="lede">Приходи со своей тревогой, стыдом, мыслью, которая не даёт уснуть, или со своим внутренним критиком. Наконец-то дадим твоим чувствам место!</p>
-  <div class="cta burstwrap"><a class="pill black" href="#zapis" id="burstBtn" data-tg>записаться</a></div>
+  <div class="cta"><a class="pill black" href="#zapis" data-tg>записаться</a></div>
 </div></section>
 <button id="totop" type="button" aria-label="Наверх"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <p class="foot wrap">© 2026 Карина Зуева · клинический психолог · <a href="https://t.me/ohkarynaa" target="_blank" rel="noopener">telegram</a> · <a href="https://www.instagram.com/ohkarynaa/" target="_blank" rel="noopener">instagram*</a><span class="meta-note">* Instagram принадлежит компании Meta, деятельность которой признана экстремистской и запрещена в России</span></p>
@@ -949,22 +955,35 @@ let rt,lastW=innerWidth;addEventListener("resize",()=>{if(innerWidth===lastW&&ma
 relayout();
 
 
-/* feelings pop out from under the final button */
+/* feelings peek from behind booking buttons on hover and burst out on click */
 (function(){
-  const btn=document.getElementById("burstBtn");if(!btn)return;
   const ids=["trevoga","styd","vina","zlost","zavisimost","opustoshennost","bessilie","grust","obida","zavist","odinochestvo"];
-  let last=0;
-  const burst=()=>{
-    if(reduce||performance.now()-last<1500)return;last=performance.now();
-    const wrap=btn.parentElement;
-    ids.forEach((id,i)=>{
-      const im=document.createElement("img");im.src=`img/feels/${id}.webp`;im.alt="";im.className="pop";wrap.appendChild(im);
-      const a=(-160+i*(140/(ids.length-1)))*Math.PI/180, d=110+Math.random()*70;
-      const x=Math.cos(a)*d*1.6, y=Math.sin(a)*d, r=(Math.random()*50-25);
-      im.animate([{transform:"translate(-50%,0) scale(.2)",opacity:0},{transform:`translate(calc(-50% + ${x*0.6}px),${y*0.6}px) scale(1.05) rotate(${r}deg)`,opacity:1,offset:.45},{transform:`translate(calc(-50% + ${x}px),${y}px) scale(1) rotate(${r*1.4}deg)`,opacity:1,offset:.8},{transform:`translate(calc(-50% + ${x}px),${y+20}px) scale(.9) rotate(${r*1.4}deg)`,opacity:0}],{duration:1400,delay:i*40,easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"}).onfinish=()=>im.remove();
-    });
-  };
-  btn.addEventListener("mouseenter",burst);btn.addEventListener("focus",burst);btn.addEventListener("touchstart",burst,{passive:true});btn.addEventListener("click",burst);
+  const pick=n=>{const a=[...ids];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
+  const fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
+  document.querySelectorAll("a[data-tg]").forEach(btn=>{
+    const down=!!btn.closest(".nav");
+    const wrap=document.createElement("span");wrap.className="peekwrap"+(down?" down":"");
+    btn.parentNode.insertBefore(wrap,btn);wrap.appendChild(btn);
+    if(fine&&!reduce&&!down){
+      const peek=document.createElement("span");peek.className="peek";peek.setAttribute("aria-hidden","true");
+      const fill=()=>{peek.innerHTML=pick(3).map((id,i)=>`<img src="img/feels/${id}.webp" alt="" style="--i:${i}">`).join("")};
+      fill();wrap.insertBefore(peek,btn);
+      wrap.addEventListener("mouseenter",()=>wrap.classList.add("peeking"));
+      wrap.addEventListener("mouseleave",()=>{wrap.classList.remove("peeking");setTimeout(()=>{if(!wrap.classList.contains("peeking"))fill()},400)});
+    }
+    let last=0;
+    const burst=()=>{
+      if(reduce||performance.now()-last<900)return;last=performance.now();
+      wrap.classList.remove("peeking");
+      pick(9).forEach((id,i,arr)=>{
+        const im=document.createElement("img");im.src=`img/feels/${id}.webp`;im.alt="";im.className="pop";wrap.appendChild(im);
+        const deg=-160+i*(140/(arr.length-1)),a=(down?-deg:deg)*Math.PI/180,d=(down?80:110)+Math.random()*60;
+        const x=Math.cos(a)*d*1.6,y=Math.sin(a)*d,r=Math.random()*50-25;
+        im.animate([{transform:"translate(-50%,-50%) scale(.2)",opacity:0},{transform:`translate(calc(-50% + ${x*.6}px),calc(-50% + ${y*.6}px)) scale(1.05) rotate(${r}deg)`,opacity:1,offset:.4},{transform:`translate(calc(-50% + ${x}px),calc(-50% + ${y}px)) scale(1) rotate(${r*1.4}deg)`,opacity:1,offset:.8},{transform:`translate(calc(-50% + ${x}px),calc(-50% + ${y+20}px)) scale(.9) rotate(${r*1.4}deg)`,opacity:0}],{duration:1300,delay:i*35,easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"}).onfinish=()=>im.remove();
+      });
+    };
+    btn.addEventListener("click",burst);
+  });
 })();
 
 document.querySelectorAll("a[data-tg]").forEach(a=>{a.href=TG;a.target="_blank";a.rel="noopener"});
