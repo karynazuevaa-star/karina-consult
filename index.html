@@ -579,6 +579,18 @@ html{overflow-x:clip}
 .inkc.down i{transform:scale(.75)}
 @media (hover:hover) and (pointer:fine){html.blobby,html.blobby *{cursor:none !important}html.blobby input,html.blobby textarea{cursor:text !important}}
 @media (hover:none),(pointer:coarse){.inkc{display:none}}
+
+/* between sessions: a peek into the clients' apartment */
+.kvwin{position:relative;display:block;margin:34px 0 0;border-radius:22px;overflow:hidden;aspect-ratio:1400/788;background:#0e0a0a url(img/room-peek.webp) center/cover;box-shadow:0 30px 60px -30px rgba(0,0,0,.45);text-decoration:none;container-type:inline-size}
+.kvwin::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,transparent 55%,rgba(10,6,4,.45));pointer-events:none}
+.kvwin .pin{position:absolute;z-index:2;transform:translate(-50%,-100%);font-family:var(--hand);font-weight:700;font-size:clamp(12px,1.5cqw,17px);line-height:1;color:#111;background:#efe6d8;border-radius:14px;padding:7px 12px 6px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.4);transition:transform .25s}
+.kvwin .pin::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:#efe6d8;transform:rotate(45deg);border-radius:2px}
+.kvwin .pin small{display:block;font-family:var(--text);font-weight:400;font-size:.74em;color:#5d524b;margin-top:3px}
+.kvwin:hover .pin{transform:translate(-50%,-112%)}
+.kvwin .go{position:absolute;z-index:2;left:24px;bottom:22px;font-family:var(--hand);font-weight:700;font-size:clamp(22px,3.4cqw,44px);line-height:.95;color:#fff;text-shadow:0 3px 24px rgba(0,0,0,.8)}
+
+.kv .cta{margin-top:24px}
+@media (max-width:600px){.kvwin{border-radius:16px;aspect-ratio:4/3;background-position:30% center}.kvwin .pin small{display:none}.kvwin .p2{left:72%!important}.kvwin .p3{display:none}.kvwin .go{left:16px;bottom:14px}}
 </style>
 </head>
 <body>
@@ -693,6 +705,19 @@ html{overflow-x:clip}
     <button type="button" class="folder" data-f="work" aria-expanded="false"><img src="img/folder-red.jpg" alt="" width="564" height="376"><span>работа</span></button>
   </div>
   <div class="sheets" id="sheets" aria-live="polite"></div>
+</div></section>
+
+<!-- 4.5 -->
+<section class="wrap block kv" id="kvartira"><div class="inner">
+  <h2 class="big">между встречами</h2>
+  <p class="lede">У моих клиентов есть своя квартира. Туда можно заходить между сессиями: повторить материал, потренировать навык или найти помощь, когда накрыло.</p>
+  <a class="kvwin" href="https://karynaroom.vercel.app/" target="_blank" rel="noopener" aria-label="Заглянуть в квартиру для клиентов">
+    <span class="pin p1" style="left:17.5%;top:40%">бот Нео<small>дневник ABC каждый день</small></span>
+    <span class="pin p2" style="left:55.8%;top:30%">мини-курс<small>5 видео про КПТ</small></span>
+    <span class="pin p3" style="left:87.9%;top:24%">аптечка<small>техники ДБТ и КПТ</small></span>
+    <span class="go">заходи,<br>все свои</span>
+  </a>
+  <div class="cta"><a class="pill black" href="https://karynaroom.vercel.app/" target="_blank" rel="noopener">заглянуть в квартиру</a></div>
 </div></section>
 
 <!-- 5 -->
