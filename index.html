@@ -580,17 +580,15 @@ html{overflow-x:clip}
 @media (hover:hover) and (pointer:fine){html.blobby,html.blobby *{cursor:none !important}html.blobby input,html.blobby textarea{cursor:text !important}}
 @media (hover:none),(pointer:coarse){.inkc{display:none}}
 
-/* between sessions: a peek into the clients' apartment */
-.kvwin{position:relative;display:block;margin:34px 0 0;border-radius:22px;overflow:hidden;aspect-ratio:1400/788;background:#0e0a0a url(img/room-peek.webp) center/cover;box-shadow:0 30px 60px -30px rgba(0,0,0,.45);text-decoration:none;container-type:inline-size}
-.kvwin::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,transparent 55%,rgba(10,6,4,.45));pointer-events:none}
-.kvwin .pin{position:absolute;z-index:2;transform:translate(-50%,-100%);font-family:var(--hand);font-weight:700;font-size:clamp(12px,1.5cqw,17px);line-height:1;color:#111;background:#efe6d8;border-radius:14px;padding:7px 12px 6px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.4);transition:transform .25s}
-.kvwin .pin::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:#efe6d8;transform:rotate(45deg);border-radius:2px}
-.kvwin .pin small{display:block;font-family:var(--text);font-weight:400;font-size:.74em;color:#5d524b;margin-top:3px}
-.kvwin:hover .pin{transform:translate(-50%,-112%)}
-.kvwin .go{position:absolute;z-index:2;left:24px;bottom:22px;font-family:var(--hand);font-weight:700;font-size:clamp(22px,3.4cqw,44px);line-height:.95;color:#fff;text-shadow:0 3px 24px rgba(0,0,0,.8)}
 
-.kv .cta{margin-top:24px}
-@media (max-width:600px){.kvwin{border-radius:16px;aspect-ratio:4/3;background-position:30% center}.kvwin .pin small{display:none}.kvwin .p2{left:72%!important}.kvwin .p3{display:none}.kvwin .go{left:16px;bottom:14px}}
+/* «между сессиями» inside «мой подход»: a look at the clients' apartment, no link */
+.kvrow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center;margin-top:clamp(60px,8vw,100px)}
+.kvwin{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:1400/788;background:#0e0a0a url(img/room-peek.webp) center/cover;box-shadow:0 30px 60px -30px rgba(0,0,0,.45);container-type:inline-size}
+.kvwin::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,transparent 55%,rgba(10,6,4,.4));pointer-events:none}
+.kvwin .pin{position:absolute;z-index:2;transform:translate(-50%,-100%);font-family:'Montserrat',var(--text);font-size:clamp(12px,2.2cqw,16px);line-height:1;color:#111;background:#efe6d8;border-radius:12px;padding:6px 11px 5px;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.kvwin .pin::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:#efe6d8;transform:rotate(45deg);border-radius:2px}
+.kvtext{margin:16px 0 18px;font-size:17px;line-height:1.5;max-width:42ch}
+@media (max-width:820px){.kvrow{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -689,6 +687,22 @@ html{overflow-x:clip}
       </div>
     </div>
   </div>
+  <div class="kvrow">
+    <div class="kvwin" role="img" aria-label="Квартира для клиентов: компьютер с ботом Нео, кассеты с мини-курсом и аптечка на стене">
+      <span class="pin" style="left:17.5%;top:40%">Нео</span>
+      <span class="pin" style="left:55.8%;top:30%">мини-курс</span>
+      <span class="pin" style="left:87.9%;top:24%">аптечка</span>
+    </div>
+    <div>
+      <span class="circled">между сессиями<svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-hidden="true"><path d="M18 34 C 20 10, 270 4, 288 24 C 300 40, 240 56, 150 56 C 60 56, 4 48, 8 30 C 12 14, 120 6, 200 8 C 250 9, 292 16, 296 30" fill="none" stroke="#777" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg></span>
+      <p class="kvtext">У моих клиентов есть своя квартира. Туда можно заходить в любой момент между встречами.</p>
+      <div class="mtable" role="table" aria-label="Что есть в квартире">
+        <div class="mrow" role="row"><span class="m" role="cell">мини-курс</span><span class="what" role="cell">5 коротких видео про КПТ с конспектами и упражнениями</span></div>
+        <div class="mrow" role="row"><span class="m" role="cell">бот-психолог Нео</span><span class="what" role="cell">помогает каждый день вести дневник и разбирать ситуации</span></div>
+        <div class="mrow" role="row"><span class="m" role="cell">аптечка</span><span class="what" role="cell">техники ДБТ и КПТ: когда накрыло, на каждый день и чтобы прокачать навыки</span></div>
+      </div>
+    </div>
+  </div>
 </div></section>
 
 <section class="wrap block" id="opyt"><div class="inner">
@@ -705,19 +719,6 @@ html{overflow-x:clip}
     <button type="button" class="folder" data-f="work" aria-expanded="false"><img src="img/folder-red.jpg" alt="" width="564" height="376"><span>работа</span></button>
   </div>
   <div class="sheets" id="sheets" aria-live="polite"></div>
-</div></section>
-
-<!-- 4.5 -->
-<section class="wrap block kv" id="kvartira"><div class="inner">
-  <h2 class="big">между встречами</h2>
-  <p class="lede">У моих клиентов есть своя квартира. Туда можно заходить между сессиями: повторить материал, потренировать навык или найти помощь, когда накрыло.</p>
-  <a class="kvwin" href="https://karynaroom.vercel.app/" target="_blank" rel="noopener" aria-label="Заглянуть в квартиру для клиентов">
-    <span class="pin p1" style="left:17.5%;top:40%">бот Нео<small>дневник ABC каждый день</small></span>
-    <span class="pin p2" style="left:55.8%;top:30%">мини-курс<small>5 видео про КПТ</small></span>
-    <span class="pin p3" style="left:87.9%;top:24%">аптечка<small>техники ДБТ и КПТ</small></span>
-    <span class="go">заходи,<br>все свои</span>
-  </a>
-  <div class="cta"><a class="pill black" href="https://karynaroom.vercel.app/" target="_blank" rel="noopener">заглянуть в квартиру</a></div>
 </div></section>
 
 <!-- 5 -->
