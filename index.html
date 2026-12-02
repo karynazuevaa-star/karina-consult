@@ -589,6 +589,12 @@ html{overflow-x:clip}
 .kvwin .pin::after{content:"";position:absolute;left:50%;bottom:-5px;width:10px;height:10px;margin-left:-5px;background:#efe6d8;transform:rotate(45deg);border-radius:2px}
 .kvtext{margin:16px 0 18px;font-size:17px;line-height:1.5;max-width:42ch}
 @media (max-width:820px){.kvrow{grid-template-columns:1fr}}
+
+/* one rhythm under every circled label: the oval reaches 8px below the text, then 18px of air */
+#podhod .circled+p,#podhod .circled+.mtable,#podhod .circled+.tags{margin-top:26px}
+#podhod .lefta p{margin-top:26px}
+.kvtext{margin:26px 0 22px}
+.kvrow{margin-top:clamp(64px,7vw,90px)}
 </style>
 </head>
 <body>
